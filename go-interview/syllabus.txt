@@ -1,0 +1,195 @@
+Syllabus 
+
+
+1. Introduction to Go (Golang)
+    - Philosophy of Go
+        - Simplicity, Reliability, and Efficiency
+        - Compiled vs Interpreted (Go is compiled)
+    - Go Runtime
+        - Garbage Collection
+        - Goroutine Scheduler (M:N Scheduling)
+        - GMP Model (G=Goroutine, M=OS Thread, P=Processor) — how scheduling works internally
+        - GOMAXPROCS (Controls number of OS threads; default = number of CPUs)
+    - Workspace & Tooling
+        - go run, go build, go install
+        - go fmt (Why formatting is enforced)
+        - go vet (Static analysis)
+    - init() Function
+        - Execution order (imported packages first, then current package, then main)
+        - Multiple init() in one file (allowed, runs top-to-bottom)
+        - Cannot be called explicitly
+
+2. Go Fundamentals
+    - Variables and Constants
+        - var keyword vs Short declaration (:=) (When can you use :=? Answer: Inside functions only)
+        - Zero values (What is the default value for int, string, pointer, slice?)
+        - const (Compile-time evaluation)
+    - Data Types
+        - Basic types: int, float, boolean, string
+        - rune vs byte (Unicode support)
+        - Type Definition vs Type Alias (type A B creates new type; type A = B is exact alias)
+        - String Internals: immutable byte sequence; strings.Builder vs + (avoid O(n²) allocations)
+    - Pointers
+        - Why Go has pointers but no pointer arithmetic?
+        - Pass-by-value vs Pass-by-reference (Crucial: Go is strictly Pass-by-Value)
+    - make vs new
+        - new(T): allocates zeroed T, returns *T (works for any type)
+        - make(T): only for slice/map/chan; returns initialized (usable) T, not a pointer
+        - When to use which?
+    - Control Flow
+        - for loop (The only loop in Go: standard, while-style, infinite)
+        - switch (Automatic break, fallthrough keyword)
+        - if with short initialization (if err := do(); err != nil)
+
+3. Data Structures (Collections)
+    - Arrays vs Slices
+        - Arrays: Fixed size, value type
+        - Slices: Dynamic, reference type wrapper
+        - Slice Internals: Pointer to array, Length (len), Capacity (cap)
+        - append() mechanics (How capacity doubling works)
+        - Slicing a Slice (Memory leak risks with large backing arrays)
+    - Maps
+        - Unordered key-value pairs
+        - delete() function
+        - Safe concurrency? (Answer: No, Maps are not thread-safe. Use sync.Map or Mutex)
+    - Structs
+        - Layout and padding
+        - Struct Tags (JSON serialization metadata)
+
+4. Functions and Methods
+    - Functions
+        - Multiple return values
+        - Named return parameters (Naked return)
+        - Variadic functions (...T)
+    - Methods
+        - Receiver Types: Value Receiver vs Pointer Receiver (The #1 Interview Question: When to use which?)
+    - First-Class Functions
+        - Closures (Loop variable capture trap)
+        - Function types
+
+5. Object-Oriented Programming (The "Go Way")
+    - Composition over Inheritance
+        - Embedding Structs (Promoted fields/methods)
+        - "Is-A" vs "Has-A" in Go
+    - Interfaces
+        - Implicit Implementation (No implements keyword)
+        - The Empty Interface interface{} (Go's Object equivalent)
+        - Interface Internal Structure (Type pointer + Value pointer)
+        - nil Interface vs Interface containing a nil value (Common "gotcha")
+
+6. Error Handling
+    - The error Interface
+        - Why Go doesn't have Exceptions (philosophy)
+    - Handling Errors
+        - Checking if err != nil
+        - Custom Error types
+    - Panic and Recover
+        - defer keyword (LIFO execution order)
+        - When to use Panic? (Unrecoverable state only)
+    - Modern Error Wrapping (Go 1.13+)
+        - errors.Is vs errors.As
+        - %w verb for wrapping
+
+7. Concurrency (The Core Strength)
+    - Goroutines
+        - OS Threads vs Green Threads (Memory footprint: ~2KB stack)
+        - The go keyword
+    - Channels (chan)
+        - Unbuffered vs Buffered Channels
+        - Blocking nature of send/receive
+        - Closing channels (Reading from closed channel returns zero value; Sending panics)
+        - nil channel behavior (Blocks forever — useful in select to permanently disable a case)
+        - Channel Direction: chan<- (send-only), <-chan (receive-only) — enforced at compile time
+    - Select Statement
+        - Multiplexing channels
+        - default case (Non-blocking operations)
+    - Synchronization (sync package)
+        - sync.Mutex vs sync.RWMutex
+        - sync.WaitGroup (Waiting for goroutines to finish)
+        - sync.Once (Singleton pattern)
+        - sync.Map (Concurrent map)
+        - sync.Pool (Object reuse to reduce GC pressure; senior-level topic)
+        - Atomic Operations (sync/atomic)
+    - Context Package (context)
+        - Cancellation signals (Propagating cancel)
+        - Deadlines and Timeouts
+        - Request-scoped values
+    - Race Conditions
+        - How to detect? (go run -race)
+    - Deadlocks
+        - How they happen (circular wait, sending on full unbuffered channel with no reader)
+        - Go runtime detects deadlocks when ALL goroutines are blocked (throws fatal error)
+        - Tools: go run -race, pprof goroutine dump
+
+8. Dependency Management
+    - Go Modules (Go 1.11+)
+        - go.mod (Dependency definition)
+        - go.sum (Checksums/Security)
+        - go get vs go install
+        - Vendoring (go mod vendor)
+
+9. Reflection and Unsafe
+    - reflect package
+        - reflect.Type vs reflect.Value
+        - Why avoid reflection? (Performance, Type safety)
+    - Type Assertions & Switches
+        - value, ok := interface.(Type)
+
+10. Generics (Go 1.18+)
+    - Type Parameters
+        - [T any] syntax
+    - Constraints
+        - comparable, any, and custom constraints
+    - Generic Types vs Generic Functions
+
+11. Input/Output (I/O)
+    - io.Reader and io.Writer Interfaces
+        - Why are they omnipresent? (Abstraction power)
+    - bufio (Buffered I/O)
+    - ioutil (Deprecated in modern Go, use io and os)
+
+12. Testing
+    - testing Package
+        - File naming (_test.go)
+    - Table-Driven Tests (The standard Go testing pattern)
+    - Benchmarking (func BenchmarkXxx(b *testing.B))
+    - Fuzzing (Go 1.18+)
+
+13. Memory Management
+    - Stack vs Heap Allocation
+        - Escape Analysis (How the compiler decides where to put variables)
+        - go build -gcflags="-m" (Print escape analysis decisions)
+    - Garbage Collection Mechanics
+        - Tricolor Mark-and-Sweep algorithm
+        - Stop-the-world pauses (and how Go minimizes them)
+    - Profiling with pprof
+        - CPU profiling, memory profiling, goroutine dumps
+        - net/http/pprof (expose profiling endpoint in HTTP server)
+        - go tool pprof (CLI to analyze profiles)
+
+14. Design Patterns in Go
+    - Functional Options Pattern (Configuring complex objects)
+    - Builder Pattern
+    - Worker Pool Pattern (Managing concurrency)
+    - Pipeline Pattern
+
+15. Networking (Standard Library)
+    - net/http
+        - Building a basic HTTP server
+        - HTTP Client (http.Client timeouts are mandatory)
+    - JSON Handling
+        - encoding/json (Marshalling/Unmarshalling)
+        - struct tags json:"field_name"
+
+16. Go Best Practices
+    - Naming Conventions
+        - Exported (Capitalized) vs Unexported (Lowercase)
+    - Code Organization (Project layout standard)
+    - Avoiding global state
+    - Returning errors instead of panicking
+
+17. Databases
+    - database/sql package
+        - Connection Pooling
+    - Drivers (Postgres, MySQL)
+    - ORMs (GORM, SQLBoiler, Ent) vs Raw SQL
